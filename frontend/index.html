@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elderly Bed Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.active {
+            background: #27ae60;
+        }
+        
+        .status-indicator.inactive {
+            background: #e74c3c;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .patient-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .patient-card h2 {
+            border-bottom-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        
+        .patient-info {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .info-label {
+            font-weight: 600;
+        }
+        
+        .status-display {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .bed-icon {
+            font-size: 60px;
+            margin: 10px 0;
+        }
+        
+        .bed-status {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .bed-status.occupied {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .bed-status.empty {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .alert-history {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .alert-item {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #e74c3c;
+            background: #f9f9f9;
+            border-radius: 3px;
+        }
+        
+        .alert-item.warning {
+            border-left-color: #f39c12;
+        }
+        
+        .alert-item.info {
+            border-left-color: #3498db;
+        }
+        
+        .alert-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .alert-message {
+            color: #333;
+            margin: 5px 0;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .event-type {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .event-type.out {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .event-type.in {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .event-type.alarm {
+            background: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: #333;
+        }
+        
+        .close {
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .alarm-animation {
+            animation: alarm-blink 0.5s infinite;
+        }
+        
+        @keyframes alarm-blink {
+            0%, 100% { background: #f8d7da; }
+            50% { background: #e74c3c; color: white; }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+        }
+
+        .patient-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .patient-image-container {
+            flex-shrink: 0;
+        }
+
+        .patient-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            background: #e0e0e0;
+        }
+
+        .patient-image.placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .patient-name-section {
+            flex-grow: 1;
+        }
+
+        .patient-name-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .patient-name-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .patient-id-display {
+            font-size: 12px;
+            color: #667eea;
+            margin-top: 4px;
+        }
+
+        .patient-image-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(102, 126, 234, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+
+        .patient-image-wrapper:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .upload-plus {
+            font-size: 35px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        #patientImageInput {
+            display: none;
+        }
+
+        .upload-status {
+            font-size: 11px;
+            color: #667eea;
+            text-align: center;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .audio-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .audio-control button {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .audio-control button:hover {
+            background: #5568d3;
+        }
+
+        .audio-status {
+            font-size: 12px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .speaker-icon {
+            font-size: 16px;
+        }
+
+        .alarm-stop-section {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            z-index: 2000;
+            border: 3px solid #e74c3c;
+            animation: alarmShake 0.3s infinite;
+        }
+
+        .alarm-stop-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        @keyframes alarmShake {
+            0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+            25% { transform: translate(-50%, -50%) translateX(-5px); }
+            75% { transform: translate(-50%, -50%) translateX(5px); }
+        }
+
+        .alarm-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 0;
+        }
+
+        .alarm-icon {
+            font-size: 60px;
+            animation: alarmPulse 0.6s infinite;
+        }
+
+        @keyframes alarmPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .alarm-message {
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .btn-stop-alarm {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-stop-alarm:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.6);
+        }
+
+        .btn-stop-alarm:active {
+            transform: scale(0.95);
+        }
+
+        .alarm-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1999;
+        }
+
+        .alarm-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div>
+                    <h1>👵 Elderly Bed Monitoring System</h1>
+                </div>
+                <div class="user-section">
+                    <div class="user-info">
+                        <div class="user-name" id="userDisplayName">User</div>
+                        <div class="user-role" id="userRole">Caregiver</div>
+                    </div>
+                    <button class="btn-logout" onclick="handleLogout()">🚪 Logout</button>
+                </div>
+            </div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-indicator active" id="systemStatus"></div>
+                    <span>System: <strong id="systemStatusText">Connected</strong></span>
+                </div>
+                <div class="status-item">
+                    <span>Last Update: <strong id="lastUpdate">--:-- --</strong></span>
+                </div>
+                <div class="audio-control">
+                    <span class="speaker-icon" id="speakerIcon">🔊</span>
+                    <span class="audio-status" id="audioStatus">Audio: ON</span>
+                    <button onclick="toggleAudioAlert()" id="audioToggleBtn">🔇 Mute</button>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-grid">
+            <!-- Patient Card -->
+            <div class="card patient-card">
+                <h2>👤 Patient Information</h2>
+                <!-- Patient Profile Section with Image -->
+                <div class="patient-profile">
+                    <div class="patient-image-container">
+                        <div class="patient-image-wrapper" onclick="document.getElementById('patientImageInput').click()">
+                            <img id="patientProfileImage" class="patient-image placeholder" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='35' r='20' fill='white'/%3E%3Cpath d='M 20 80 Q 20 60 50 60 Q 80 60 80 80' fill='white'/%3E%3C/svg%3E" alt="Patient Profile">
+                            <div class="upload-overlay">
+                                <div class="upload-plus">+</div>
+                            </div>
+                        </div>
+                        <input type="file" id="patientImageInput" accept="image/*" onchange="handleImageUpload(event)">
+                        <div class="upload-status" id="uploadStatus"></div>
+                    </div>
+                    <div class="patient-name-section">
+                        <div class="patient-name-label">Current Patient</div>
+                        <div class="patient-name-display" id="profilePatientName">Loading...</div>
+                        <div class="patient-id-display" id="profilePatientId">--</div>
+                    </div>
+                </div>
+                <!-- Patient Details -->
+                <div class="patient-info" id="patientInfo">
+                    <div class="info-row">
+                        <span class="info-label">Name:</span>
+                        <span id="patientName">Loading...</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Age:</span>
+                        <span id="patientAge">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Room:</span>
+                        <span id="patientRoom">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Contact:</span>
+                        <span id="patientPhone">--</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bed Status Card -->
+            <div class="card">
+                <h2>🛏️ Bed Status</h2>
+                <div class="status-display">
+                    <div class="bed-icon" id="bedIcon">🛏️</div>
+                    <div class="bed-status" id="bedStatusDisplay">Loading...</div>
+                    <div style="font-size: 14px; color: #999;" id="lastBedEvent">No events yet</div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats Card -->
+            <div class="card">
+                <h2>📊 Today's Statistics</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalEvents">0</div>
+                        <div class="stat-label">Total Events</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="outOfBedCount">0</div>
+                        <div class="stat-label">Out of Bed</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="alertCount">0</div>
+                        <div class="stat-label">Alerts Sent</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Events & Alerts Tabs -->
+        <div class="main-grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2>📋 Recent Events</h2>
+                <div class="table-container">
+                    <table id="eventsTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Event Type</th>
+                                <th>Severity</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTableBody">
+                            <tr><td colspan="4" style="text-align: center; color: #999;">No events recorded yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="controls" style="margin-top: 15px;">
+                    <button class="btn-primary" onclick="loadEvents()">🔄 Refresh</button>
+                    <button class="btn-primary" onclick="showAddPatientModal()">➕ Add Patient</button>
+                    <button class="btn-primary" onclick="showAddCaregiverModal()">👥 Add Caregiver</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alert History Card -->
+        <div class="main-grid">
+            <div class="card">
+                <h2>🚨 Alert History</h2>
+                <div class="alert-history" id="alertHistory">
+                    <p style="text-align: center; color: #999;">No alerts to display</p>
+                </div>
+            </div>
+            
+            <!-- Caregivers Card -->
+            <div class="card">
+                <h2>👥 Caregivers</h2>
+                <div id="caregiverList" style="max-height: 400px; overflow-y: auto;">
+                    <p style="text-align: center; color: #999;">Loading caregivers...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Patient Modal -->
+    <div class="modal" id="addPatientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Patient</h2>
+                <button class="close" onclick="closeModal('addPatientModal')">&times;</button>
+            </div>
+            <form id="addPatientForm">
+                <div class="form-group">
+                    <label>Patient ID *</label>
+                    <input type="text" id="patientId" required>
+                </div>
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="patientNameInput" required>
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="patientAgeInput">
+                </div>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="patientRoomInput">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="patientPhoneInput">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="patientEmailInput">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Save Patient</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Caregiver Modal -->
+    <div class="modal" id="addCaregiverModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Caregiver</h2>
+                <button class="close" onclick="closeModal('addCaregiverModal')">&times;</button>
+            </div>
+            <form id="addCaregiverForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="caregiverName" required>
+                </div>
+                <div class="form-group">
+                    <label>Relationship</label>
+                    <select id="caregiverRelationship">
+                        <option value="Family">Family</option>
+                        <option value="Nurse">Nurse</option>
+                        <option value="Doctor">Doctor</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="caregiverPhone">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="caregiverEmail">
+                </div>
+                <div class="form-group">
+                    <label>Priority (1=Highest)</label>
+                    <input type="number" id="caregiverPriority" value="1" min="1">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Add Caregiver</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Alarm Stop Popup -->
+    <div class="alarm-overlay" id="alarmOverlay"></div>
+    <div class="alarm-stop-section" id="alarmStopSection">
+        <div class="alarm-icon">🚨</div>
+        <h2 class="alarm-title">ALERT!</h2>
+        <p class="alarm-message">Patient is out of bed!</p>
+        <p class="alarm-message">Click STOP ALARM to acknowledge</p>
+        <button class="btn-stop-alarm" onclick="stopAlarmAlert()">🛑 STOP ALARM</button>
+    </div>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentPatientId = 'PATIENT_002';  // Changed to show out-of-bed patient
+        let autoRefreshInterval;
+        let audioContext;
+        let isPatientOutOfBed = false;
+        let alertAudioPlaying = false;
+        let alarmAcknowledged = false;  // Track if user has acknowledged the alarm
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            checkAuthentication();
+            
+            console.log('Initializing Bed Monitoring System...');
+            initializeSystem();
+            loadPatientData();
+            loadEvents();
+            loadAlerts();
+            loadCaregivers();
+            
+            // Auto-refresh every 5 seconds
+            autoRefreshInterval = setInterval(() => {
+                loadPatientData();
+                loadEvents();
+            }, 5000);
+            
+            // Form submissions
+            document.getElementById('addPatientForm').addEventListener('submit', addPatient);
+            document.getElementById('addCaregiverForm').addEventListener('submit', addCaregiver);
+        });
+
+        function checkAuthentication() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userName = localStorage.getItem('userName');
+            const userRole = localStorage.getItem('userRole') || 'Caregiver';
+
+            if (isLoggedIn !== 'true') {
+                // Redirect to login page
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display user information
+            if (userName) {
+                document.getElementById('userDisplayName').textContent = userName;
+            }
+            if (userRole) {
+                document.getElementById('userRole').textContent = userRole;
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear login data
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userRole');
+                
+                // Stop alert sound if playing
+                stopAlertSound();
+                
+                // Clear auto-refresh interval
+                if (autoRefreshInterval) {
+                    clearInterval(autoRefreshInterval);
+                }
+                
+                // Redirect to login page
+                window.location.href = 'login.html';
+            }
+        }
+
+        // ===== AUDIO ALERT FUNCTIONS =====
+        
+        let audioMuted = false;  // Track mute state
+
+        function toggleAudioAlert() {
+            audioMuted = !audioMuted;
+            const statusEl = document.getElementById('audioStatus');
+            const toggleBtn = document.getElementById('audioToggleBtn');
+            const iconEl = document.getElementById('speakerIcon');
+
+            if (audioMuted) {
+                statusEl.textContent = 'Audio: OFF';
+                toggleBtn.textContent = '🔔 Unmute';
+                iconEl.textContent = '🔇';
+                stopAlertSound();
+            } else {
+                statusEl.textContent = 'Audio: ON';
+                toggleBtn.textContent = '🔇 Mute';
+                iconEl.textContent = '🔊';
+                // Resume alert if patient is out of bed
+                if (isPatientOutOfBed) {
+                    playAlertSound();
+                }
+            }
+        }
+        
+        function initAudioContext() {
+            if (!audioContext) {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                }
+            }
+            return audioContext;
+        }
+
+        function playAlertBeep(frequency = 800, duration = 200, volume = 0.3) {
+            try {
+                const ctx = initAudioContext();
+                if (!ctx) return;
+
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(volume, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration / 1000);
+
+                oscillator.start(ctx.currentTime);
+                oscillator.stop(ctx.currentTime + duration / 1000);
+            } catch (e) {
+                console.error('Error playing beep:', e);
+            }
+        }
+
+        function playAlertSound() {
+            if (!alertAudioPlaying && !audioMuted) {
+                alertAudioPlaying = true;
+                // Play continuous looping alert pattern
+                const playSequence = () => {
+                    if (!isPatientOutOfBed || audioMuted) {
+                        alertAudioPlaying = false;
+                        return;
+                    }
+                    // High beep - 1000ms
+                    playAlertBeep(1000, 200, 0.4);
+                    setTimeout(() => playAlertBeep(1200, 200, 0.4), 250);
+                    
+                    // Low beep pair
+                    setTimeout(() => playAlertBeep(700, 150, 0.3), 600);
+                    setTimeout(() => playAlertBeep(700, 150, 0.3), 800);
+                    
+                    // Loop immediately - continuous alarm
+                    if (isPatientOutOfBed && !audioMuted) {
+                        setTimeout(playSequence, 1200);  // Changed from 5000 to 1200 for continuous loop
+                    } else {
+                        alertAudioPlaying = false;
+                    }
+                };
+                playSequence();
+            }
+        }
+
+        function stopAlertSound() {
+            isPatientOutOfBed = false;
+            alertAudioPlaying = false;
+            hideAlarmPopup();
+        }
+
+        function showAlarmPopup() {
+            const popup = document.getElementById('alarmStopSection');
+            const overlay = document.getElementById('alarmOverlay');
+            popup.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function hideAlarmPopup() {
+            const popup = document.getElementById('alarmStopSection');
+            const overlay = document.getElementById('alarmOverlay');
+            popup.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function stopAlarmAlert() {
+            stopAlertSound();
+            // Mark alarm as acknowledged - won't restart until patient goes back in bed
+            alarmAcknowledged = true;
+            alertAudioPlaying = false;
+            isPatientOutOfBed = false;
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file');
+                return;
+            }
+
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB');
+                return;
+            }
+
+            const statusEl = document.getElementById('uploadStatus');
+            statusEl.textContent = 'Uploading...';
+            statusEl.style.color = '#667eea';
+
+            try {
+                // Convert image to base64
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const base64Image = e.target.result;
+                    
+                    // Display image preview immediately
+                    const img = document.getElementById('patientProfileImage');
+                    img.src = base64Image;
+                    img.classList.remove('placeholder');
+
+                    // Save image to backend
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/patients/${currentPatientId}/image`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                image_data: base64Image
+                            })
+                        });
+
+                        if (response.ok) {
+                            statusEl.textContent = '✓ Image uploaded';
+                            statusEl.style.color = '#27ae60';
+                            setTimeout(() => {
+                                statusEl.textContent = '';
+                            }, 3000);
+                        } else {
+                            statusEl.textContent = '✗ Upload failed';
+                            statusEl.style.color = '#e74c3c';
+                            console.error('Upload error:', response.status);
+                        }
+                    } catch (error) {
+                        console.error('Error uploading image:', error);
+                        statusEl.textContent = '✗ Error uploading';
+                        statusEl.style.color = '#e74c3c';
+                    }
+                };
+                reader.readAsDataURL(file);
+            } catch (error) {
+                console.error('Error processing image:', error);
+                statusEl.textContent = '✗ Error processing';
+                statusEl.style.color = '#e74c3c';
+            }
+
+            // Reset input
+            event.target.value = '';
+        }
+        
+        async function initializeSystem() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/init`, { method: 'POST' });
+                console.log('System initialized:', response.status);
+            } catch (error) {
+                console.log('System init (may already be initialized):', error);
+            }
+        }
+        
+        async function loadPatientData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/patients/${currentPatientId}`);
+                if (response.ok) {
+                    const patient = await response.json();
+                    document.getElementById('patientName').textContent = patient.name;
+                    document.getElementById('patientAge').textContent = patient.age || '--';
+                    document.getElementById('patientRoom').textContent = patient.room_number || '--';
+                    document.getElementById('patientPhone').textContent = patient.phone || '--';
+                    
+                    // Update patient profile section
+                    document.getElementById('profilePatientName').textContent = patient.name;
+                    document.getElementById('profilePatientId').textContent = `ID: ${patient.patient_id || currentPatientId}`;
+                    
+                    // Update patient profile image if available
+                    if (patient.image_url) {
+                        const img = document.getElementById('patientProfileImage');
+                        img.src = patient.image_url;
+                        img.classList.remove('placeholder');
+                    }
+                    
+                    // Update last update time
+                    const now = new Date();
+                    document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+                    
+                    updateSystemStatus(true);
+                }
+            } catch (error) {
+                console.error('Error loading patient data:', error);
+                updateSystemStatus(false);
+            }
+            
+            // Load summary
+            try {
+                const response = await fetch(`${API_BASE_URL}/events/${currentPatientId}/summary?hours=24`);
+                if (response.ok) {
+                    const summary = await response.json();
+                    document.getElementById('totalEvents').textContent = summary.total_events;
+                    document.getElementById('outOfBedCount').textContent = summary.out_of_bed_count;
+                    document.getElementById('alertCount').textContent = summary.alert_sent_count;
+                }
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+        
+        async function loadEvents() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/events/${currentPatientId}?hours=24&type=OUT_OF_BED`);
+                if (response.ok) {
+                    const events = await response.json();
+                    
+                    if (events.length === 0) {
+                        document.getElementById('bedStatusDisplay').innerHTML = '<span class="bed-status occupied" style="background: #d4edda; color: #155724;">✓ IN BED</span>';
+                        document.getElementById('lastBedEvent').textContent = 'Patient is safely in bed';
+                        // Stop alert sound if patient is back in bed
+                        stopAlertSound();
+                        hideAlarmPopup();
+                        // Reset acknowledged flag when patient gets back in bed
+                        alarmAcknowledged = false;
+                        return;
+                    }
+                    
+                    const lastEvent = events[0];
+                    const eventTime = new Date(lastEvent.timestamp).toLocaleTimeString();
+                    
+                    if (lastEvent.event_type === 'OUT_OF_BED') {
+                        document.getElementById('bedStatusDisplay').innerHTML = '<span class="bed-status empty alarm-animation">⚠️ OUT OF BED</span>';
+                        document.getElementById('lastBedEvent').textContent = `Last detected: ${eventTime}`;
+                        
+                        // Trigger audio alert and show popup ONLY if not already acknowledged
+                        if (!alarmAcknowledged) {
+                            isPatientOutOfBed = true;
+                            playAlertSound();
+                            showAlarmPopup();
+                        }
+                    }
+                    
+                    // Populate table
+                    const tbody = document.getElementById('eventsTableBody');
+                    tbody.innerHTML = '';
+                    
+                    const allEvents = await fetch(`${API_BASE_URL}/events/${currentPatientId}?hours=24`).then(r => r.json());
+                    
+                    allEvents.slice(0, 10).forEach(event => {
+                        const time = new Date(event.timestamp).toLocaleTimeString();
+                        const typeClass = event.event_type === 'OUT_OF_BED' ? 'out' : event.event_type === 'BACK_IN_BED' ? 'in' : 'alarm';
+                        const typeLabel = event.event_type.replace(/_/g, ' ');
+                        
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${time}</td>
+                                <td><span class="event-type ${typeClass}">${typeLabel}</span></td>
+                                <td>${event.severity}</td>
+                                <td>Pressure: ${event.pressure_value || 'N/A'}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+            }
+        }
+        
+        async function loadAlerts() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/alerts/${currentPatientId}?hours=24`);
+                if (response.ok) {
+                    const alerts = await response.json();
+                    const alertHistory = document.getElementById('alertHistory');
+                    
+                    if (alerts.length === 0) {
+                        alertHistory.innerHTML = '<p style="text-align: center; color: #999;">No alerts sent</p>';
+                        return;
+                    }
+                    
+                    alertHistory.innerHTML = alerts.slice(0, 5).map(alert => `
+                        <div class="alert-item warning">
+                            <div class="alert-time">${new Date(alert.timestamp).toLocaleTimeString()}</div>
+                            <div class="alert-message"><strong>${alert.alert_type}</strong> - ${alert.status}</div>
+                            <div style="font-size: 12px; color: #666;">${alert.message}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading alerts:', error);
+            }
+        }
+        
+        async function loadCaregivers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/caregivers/${currentPatientId}`);
+                if (response.ok) {
+                    const caregivers = await response.json();
+                    const list = document.getElementById('caregiverList');
+                    
+                    if (caregivers.length === 0) {
+                        list.innerHTML = '<p style="text-align: center; color: #999;">No caregivers assigned</p>';
+                        return;
+                    }
+                    
+                    list.innerHTML = caregivers.map(cg => `
+                        <div style="padding: 10px; border-bottom: 1px solid #ddd;">
+                            <div><strong>${cg.name}</strong> <span style="font-size: 12px; color: #999;">(${cg.relationship})</span></div>
+                            <div style="font-size: 12px; color: #666;">📞 ${cg.phone || 'N/A'}</div>
+                            <div style="font-size: 12px; color: #666;">✉️ ${cg.email || 'N/A'}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading caregivers:', error);
+            }
+        }
+        
+        async function addPatient(e) {
+            e.preventDefault();
+            
+            const data = {
+                id: document.getElementById('patientId').value,
+                name: document.getElementById('patientNameInput').value,
+                age: parseInt(document.getElementById('patientAgeInput').value) || null,
+                room_number: document.getElementById('patientRoomInput').value,
+                phone: document.getElementById('patientPhoneInput').value,
+                email: document.getElementById('patientEmailInput').value
+            };
+            
+            // Validation
+            if (!data.id || !data.name) {
+                alert('Patient ID and Name are required');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/patients`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert('Patient added successfully!');
+                    currentPatientId = data.id;
+                    closeModal('addPatientModal');
+                    document.getElementById('addPatientForm').reset();
+                    loadPatientData();
+                } else {
+                    const errorData = await response.json();
+                    alert(`Error: ${errorData.error || 'Failed to add patient'}`);
+                    console.error('Failed to add patient:', errorData);
+                }
+            } catch (error) {
+                alert('Network Error: ' + error.message);
+                console.error('Error adding patient:', error);
+            }
+        }
+        
+        async function addCaregiver(e) {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById('caregiverName').value,
+                relationship: document.getElementById('caregiverRelationship').value,
+                phone: document.getElementById('caregiverPhone').value,
+                email: document.getElementById('caregiverEmail').value,
+                priority: parseInt(document.getElementById('caregiverPriority').value)
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/caregivers/${currentPatientId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert('Caregiver added successfully!');
+                    closeModal('addCaregiverModal');
+                    document.getElementById('addCaregiverForm').reset();
+                    loadCaregivers();
+                } else {
+                    alert('Error adding caregiver');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function showAddPatientModal() {
+            document.getElementById('addPatientModal').classList.add('show');
+        }
+        
+        function showAddCaregiverModal() {
+            document.getElementById('addCaregiverModal').classList.add('show');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+        
+        function updateSystemStatus(connected) {
+            const indicator = document.getElementById('systemStatus');
+            const text = document.getElementById('systemStatusText');
+            
+            if (connected) {
+                indicator.classList.add('active');
+                indicator.classList.remove('inactive');
+                text.textContent = 'Connected';
+            } else {
+                indicator.classList.remove('active');
+                indicator.classList.add('inactive');
+                text.textContent = 'Disconnected';
+            }
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

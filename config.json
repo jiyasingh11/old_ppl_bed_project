@@ -1,0 +1,104 @@
+{
+  "system": {
+    "name": "Elderly Bed Fall Detection System",
+    "version": "1.0.0",
+    "environment": "development"
+  },
+  
+  "hardware": {
+    "microcontroller": "ESP32",
+    "sensors": {
+      "pressure_pin": 34,
+      "motion_pin": 27,
+      "pressure_threshold": 300,
+      "debounce_time_ms": 2000
+    },
+    "actuators": {
+      "buzzer_pin": 32,
+      "relay_pin": 33,
+      "buzzer_frequency": 1000,
+      "buzzer_pattern": [300, 200, 300, 200, 300]
+    },
+    "wifi": {
+      "ssid": "YOUR_WIFI_SSID",
+      "password": "YOUR_WIFI_PASSWORD",
+      "connection_timeout": 20
+    }
+  },
+  
+  "backend": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": true,
+    "database": {
+      "type": "sqlite",
+      "location": "bed_monitor.db",
+      "auto_migrate": true
+    },
+    "cors": {
+      "enabled": true,
+      "origins": ["*"]
+    }
+  },
+  
+  "alerts": {
+    "alert_delay_seconds": 5,
+    "max_retries": 3,
+    "retry_delay_seconds": 10,
+    "enabled_channels": [
+      "email",
+      "sms",
+      "in_house_alarm"
+    ]
+  },
+  
+  "notifications": {
+    "email": {
+      "enabled": true,
+      "smtp_server": "smtp.gmail.com",
+      "smtp_port": 587,
+      "use_tls": true
+    },
+    "sms": {
+      "enabled": true,
+      "provider": "twilio"
+    },
+    "in_house_alarm": {
+      "enabled": true,
+      "volume": 100,
+      "duration_seconds": 60
+    }
+  },
+  
+  "patient_defaults": {
+    "alert_sensitivity": "medium",
+    "out_of_bed_timeout_minutes": 15,
+    "notification_quiet_hours": {
+      "start": "22:00",
+      "end": "06:00",
+      "enabled": false
+    }
+  },
+  
+  "logging": {
+    "level": "INFO",
+    "format": "json",
+    "max_file_size_mb": 10,
+    "backup_count": 5
+  },
+  
+  "security": {
+    "password_min_length": 8,
+    "session_timeout_minutes": 30,
+    "require_https": false,
+    "cors_enabled": true
+  },
+  
+  "features": {
+    "real_time_monitoring": true,
+    "historical_analytics": true,
+    "predictive_alerts": false,
+    "mobile_app": false,
+    "voice_commands": false
+  }
+}
